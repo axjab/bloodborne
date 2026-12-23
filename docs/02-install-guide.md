@@ -97,11 +97,11 @@ SHADPS4_HTTP_HOST_OVERRIDES_JSON="$d/host_overrides.custom.json" ./Bloodborne-Li
 There is no native build. The project's documented way is Steam's Proton
 ([source](https://github.com/vladtepes22/NightwatchCoop/blob/main/docs/linux.md)).
 
-1. Download the same zip, check it with `sha256sum`, and extract it to `~/Games/NightwatchCoop`.
-2. Put the game dump beside it, in `~/Games/CUSA03173`.
+1. Download the same zip, check it with `sha256sum`, and extract it to `~/games/NightwatchCoop`.
+2. Put the game dump beside it, in `~/games/CUSA03173`.
 3. In Steam: **Games → Add a Non-Steam Game to My Library → Browse**, and pick `Nightwatch Co-op.exe`.
 4. In the new entry: **Properties → Compatibility**, force **Proton 10** or newer.
-5. Start it from Steam and choose the game folder under `Z:\home\<you>\Games\CUSA03173`.
+5. Start it from Steam and choose the game folder under `Z:\home\<you>\games\CUSA03173`.
 
 The project says the in-game map generator may not work under Proton yet.
 

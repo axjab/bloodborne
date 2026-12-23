@@ -1,37 +1,45 @@
-# Bloodborne seamless co-op on CachyOS: checks for the PC and for this repo.
+# Bloodborne seamless co-op on CachyOS.
 #
-#   doctor    is this PC ready to play? (read-only)
-#   inspect   show what is installed, without judging it (read-only)
-#   check     check this repo's scripts and doc links (read-only, offline)
+#   doctor    show what this PC has, and whether it is ready to play
 #
-# Nothing here installs, copies or changes anything. The steps are in
-# docs/02-install-guide.md. Different folders? Set them for one run:
+# doctor only reads. The install steps are in docs/02-install-guide.md.
+# Different folders? Set them for one run:
 #   GAME_DIR=/mnt/games/CUSA03173 just doctor
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Everyone in a party needs exactly this Nightwatch version.
 export NIGHTWATCH_VERSION := "0.3.4"
-export NIGHTWATCH_DIR := env("NIGHTWATCH_DIR", env("HOME") / "Games" / "NightwatchCoop")
-export GAME_DIR := env("GAME_DIR", env("HOME") / "Games" / "CUSA03173")
+export NIGHTWATCH_DIR := env("NIGHTWATCH_DIR", env("HOME") / "games" / "NightwatchCoop")
+export GAME_DIR := env("GAME_DIR", env("HOME") / "games" / "CUSA03173")
 
-tools := justfile_directory() / "tools"
+src := justfile_directory() / "tools" / "doctor"
+bin := justfile_directory() / ".cache" / "bin" / "doctor"
 
 # List recipes
 help:
     @just --justfile {{ quote(justfile()) }} --list --unsorted
 
-# Diagnose this PC: is it ready to play? (read-only)
+# Show what this PC has and whether it is ready to play (read-only)
 [no-exit-message]
-doctor:
-    @bash {{ quote(tools / "doctor.sh") }}
+doctor: _build
+    @{{ quote(bin) }}
 
-# Show hardware, Proton, Nightwatch, game and saves (read-only)
+# Build tools/doctor when it is missing or its source changed. The first
+# build downloads its Charm modules.
 [no-exit-message]
-inspect:
-    @bash {{ quote(tools / "inspect.sh") }}
-
-# Check this repo: script syntax and links between the docs (read-only)
-[no-exit-message]
-check:
-    @bash {{ quote(tools / "check.sh") }}
+_build:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    src={{ quote(src) }} bin={{ quote(bin) }}
+    if [[ -x $bin && -z $(find "$src" -newer "$bin" -print -quit) ]]; then exit 0; fi
+    if ! command -v go >/dev/null; then
+        if [[ -x $bin ]]; then
+            echo "note: tools/doctor changed, but Go is not installed; running the older build" >&2
+            exit 0
+        fi
+        echo "just doctor needs Go to build itself once: sudo pacman -S go" >&2
+        exit 1
+    fi
+    echo "Building doctor..." >&2
+    CGO_ENABLED=0 GOTOOLCHAIN=local go build -C "$src" -trimpath -o "$bin" .

@@ -8,16 +8,15 @@ Status (2026-12-23): Nightwatch is unpacked on the first PC. A clean 1.09 game d
 
 ## Check your PC
 
-Needs [just](https://github.com/casey/just) (`sudo pacman -S just`). Every recipe is read-only.
-
 ```sh
-just           # list the recipes
-just doctor    # is this PC ready to play?
-just inspect   # show hardware, Proton, Nightwatch, game and saves
-just check     # check this repo's scripts and doc links
+sudo pacman -S --needed just go
+just doctor
 ```
 
-The defaults are `~/Games/NightwatchCoop` and `~/Games/CUSA03173`. For other folders, set `NIGHTWATCH_DIR` or
+It shows your hardware, Proton, Nightwatch, game and saves, and lists what is left to do before you can play. It
+only reads. Go is needed because the first run builds the program.
+
+The defaults are `~/games/NightwatchCoop` and `~/games/CUSA03173`. For other folders, set `NIGHTWATCH_DIR` or
 `GAME_DIR`, for example `GAME_DIR=/mnt/games/CUSA03173 just doctor`.
 
 ## Documents
