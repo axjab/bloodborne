@@ -9,12 +9,12 @@ Status (2026-12-23): Nightwatch is unpacked on the first PC. A clean 1.09 game d
 ## Check your PC
 
 ```sh
-sudo pacman -S --needed just go
+sudo pacman -S --needed just
 just doctor
 ```
 
 It shows your hardware, Proton, Nightwatch, game and saves, and lists what is left to do before you can play. It
-only reads. Go is needed because the first run builds the program.
+only reads. The program is included as `bin/doctor`; its source is in `tools/doctor/`.
 
 The defaults are `~/games/NightwatchCoop` and `~/games/CUSA03173`. For other folders, set `NIGHTWATCH_DIR` or
 `GAME_DIR`, for example `GAME_DIR=/mnt/games/CUSA03173 just doctor`.

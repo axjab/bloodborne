@@ -12,10 +12,12 @@ CachyOS, with Nightwatch Co-op through Proton.
 | `docs/02-install-guide.md` | install and co-op steps |
 | `justfile` | the interface: `just doctor`, and the version and folders it checks |
 | `tools/doctor/` | the Go program behind it: `checks.go` judges, `probe.go` looks things up, `report.go` and `model.go` draw (Bubble Tea, Lip Gloss) |
+| `bin/doctor` | the built program, committed for now so nobody needs Go |
 
 ## Rules
 
-- After changing `tools/doctor/`, run `go vet ./...` there, then `just doctor`.
+- After changing `tools/doctor/`, run `go vet ./...` there, then `just build`
+  and `just doctor`. Commit the rebuilt `bin/doctor` with the source.
 - `doctor` stays read-only.
 - `just doctor` exits 1 until the PC is ready to play. That is a finding
   about the PC, not a bug in the repo.

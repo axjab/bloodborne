@@ -1,6 +1,7 @@
 # Bloodborne seamless co-op on CachyOS.
 #
 #   doctor    show what this PC has, and whether it is ready to play
+#   build     rebuild bin/doctor after changing tools/doctor (needs Go)
 #
 # doctor only reads. The install steps are in docs/02-install-guide.md.
 # Different folders? Set them for one run:
@@ -14,7 +15,8 @@ export NIGHTWATCH_DIR := env("NIGHTWATCH_DIR", env("HOME") / "games" / "Nightwat
 export GAME_DIR := env("GAME_DIR", env("HOME") / "games" / "CUSA03173")
 
 src := justfile_directory() / "tools" / "doctor"
-bin := justfile_directory() / ".cache" / "bin" / "doctor"
+# Committed for now, so that nobody needs Go to run it.
+bin := justfile_directory() / "bin" / "doctor"
 
 # List recipes
 help:
@@ -22,24 +24,18 @@ help:
 
 # Show what this PC has and whether it is ready to play (read-only)
 [no-exit-message]
-doctor: _build
+doctor:
     @{{ quote(bin) }}
 
-# Build tools/doctor when it is missing or its source changed. The first
-# build downloads its Charm modules.
+# Rebuild bin/doctor from tools/doctor (needs Go; commit the result)
 [no-exit-message]
-_build:
+build:
     #!/usr/bin/env bash
     set -euo pipefail
-    src={{ quote(src) }} bin={{ quote(bin) }}
-    if [[ -x $bin && -z $(find "$src" -newer "$bin" -print -quit) ]]; then exit 0; fi
     if ! command -v go >/dev/null; then
-        if [[ -x $bin ]]; then
-            echo "note: tools/doctor changed, but Go is not installed; running the older build" >&2
-            exit 0
-        fi
-        echo "just doctor needs Go to build itself once: sudo pacman -S go" >&2
+        echo "just build needs Go: sudo pacman -S go" >&2
         exit 1
     fi
-    echo "Building doctor..." >&2
-    CGO_ENABLED=0 GOTOOLCHAIN=local go build -C "$src" -trimpath -o "$bin" .
+    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOTOOLCHAIN=local go build -C {{ quote(src) }} \
+        -trimpath -buildvcs=false -ldflags='-s -w' -o {{ quote(bin) }} .
+    echo "Built bin/doctor"
