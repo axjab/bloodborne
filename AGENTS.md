@@ -10,6 +10,7 @@ CachyOS, with Nightwatch Co-op through Proton.
 | `README.md` | the decision, current status and how to run `just doctor` |
 | `docs/01-research.md` | the options compared, with evidence and gaps |
 | `docs/02-install-guide.md` | install and co-op steps |
+| `docs/03-game-files-checklist.md` | the game files needed, and how to check them |
 | `justfile` | the interface: `just doctor`, and the version and folders it checks |
 | `tools/doctor/` | the Go program behind it: `checks.go` judges, `probe.go` looks things up, `report.go` and `model.go` draw (Bubble Tea, Lip Gloss) |
 | `bin/doctor` | the built program, committed for now so nobody needs Go |

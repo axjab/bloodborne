@@ -25,6 +25,7 @@ The defaults are `~/games/NightwatchCoop` and `~/games/CUSA03173`. For other fol
 |---|---|
 | [docs/01-research.md](docs/01-research.md) | Every co-op option found, the evidence, the ranking, risks and gaps |
 | [docs/02-install-guide.md](docs/02-install-guide.md) | Official install and co-op steps for the two options worth using |
+| [docs/03-game-files-checklist.md](docs/03-game-files-checklist.md) | Which game files are needed, and how to check them |
 
 ## Conclusion
 
