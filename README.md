@@ -59,6 +59,24 @@ Add `nightwatch` or `bloodborne` to do only that one, without the question. `nig
   `DOWNLOAD_DIR`.
 - Adding Nightwatch to Steam is still [a manual step](docs/02-install-guide.md#install-on-linux).
 
+## Controller does nothing in a party game
+
+Nightwatch 0.3.4 through Proton can miss a controller that was connected before a party game started, as host or guest.
+Solo games are fine. The touchpad still works, because Linux treats it as a mouse. Run this once on each PC:
+
+```sh
+just pad on
+```
+
+From then on, when Steam has a controller and the game does not, it briefly connects a second one that sends no input,
+which makes Proton look again. The controller works about 10 seconds after the game starts looking for one.
+`just pad` shows whether it is on, and `just pad off` turns it off. Run `just pad on` again after moving or updating this
+repo.
+
+Without it: turn the controller off and on again once the title screen shows.
+
+If it still fails, follow [the incident report](docs/04-incident-2026-12-24.md#the-controller-does-nothing).
+
 ## Record freezes
 
 If the whole PC freezes while playing, turn the recorder on once on that PC. It needs an NVIDIA card.
@@ -95,6 +113,7 @@ After a freeze, wait about 4 minutes if you can, so that Linux can report what i
 | [docs/01-research.md](docs/01-research.md) | Every co-op option found, the evidence, the ranking, risks and gaps |
 | [docs/02-install-guide.md](docs/02-install-guide.md) | Official install and co-op steps for the two options worth using |
 | [docs/03-game-files-checklist.md](docs/03-game-files-checklist.md) | Which game files are needed, and how to check them |
+| [docs/04-incident-2026-12-24.md](docs/04-incident-2026-12-24.md) | The controller problem and the PC freezes: what to do if they come back, the evidence and what is still unknown |
 
 ## Conclusion
 

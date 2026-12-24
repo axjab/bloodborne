@@ -5,6 +5,7 @@
 #   download  fetch Nightwatch, Bloodborne or both, without installing (also: get, pull)
 #   install   download what is missing, then install it
 #   record    record every session, to find out why a PC freezes
+#   pad       make the game see the controller in party games
 #   build     rebuild bin/doctor after changing tools/doctor (needs Go)
 #
 # doctor only reads, and keeps a cache of checksums in ~/.cache/bloodborne-doctor.
@@ -13,7 +14,7 @@
 # Different folders? Set them for one run:
 #   GAME_DIR=/mnt/games/CUSA03173 just doctor
 # Or for every run, in .env, which git ignores. GAME_SOURCE, the game server, belongs there too.
-# After changing NIGHTWATCH_DIR or RECORD_DIR, or moving this repo, run `just record on` again.
+# After changing NIGHTWATCH_DIR or RECORD_DIR, or moving this repo, run `just record on` and `just pad on` again.
 
 set dotenv-load
 set shell := ["bash", "-euo", "pipefail", "-c"]
@@ -27,6 +28,7 @@ export RECORD_DIR := env("RECORD_DIR", env("HOME") / "games" / "crash-logs")
 
 games := justfile_directory() / "tools" / "games.sh"
 recorder := justfile_directory() / "tools" / "record.sh"
+pad := justfile_directory() / "tools" / "pad.py"
 src := justfile_directory() / "tools" / "doctor"
 # Committed for now, so that nobody needs Go to run it.
 bin := justfile_directory() / "bin" / "doctor"
@@ -66,6 +68,11 @@ install app="":
 [no-exit-message]
 record set="":
     @{{ quote(recorder) }} {{ quote(set) }}
+
+# Fix controller: on, off
+[no-exit-message]
+pad set="":
+    @{{ quote(pad) }} {{ quote(set) }}
 
 # Rebuild doctor (needs Go)
 [no-exit-message]
