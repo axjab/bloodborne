@@ -136,12 +136,13 @@ func (c config) checkSteam() []row {
 	if _, err := exec.LookPath("steam"); err != nil && len(c.steamRoots()) == 0 {
 		steam = row{bad, "Steam", "not installed", "Install it: sudo pacman -S steam"}
 	}
-	advice := fmt.Sprintf("Nightwatch needs Proton %d or newer. In Steam, search your library for Proton and install one.", minProton)
-	proton := row{bad, "Proton", "not found", advice}
+	// Steam downloads the Proton selected for a game when it first starts.
+	proton := row{info, "Proton", "not installed yet · Steam gets it on first launch", ""}
 	if all := c.protons(); len(all) > 0 {
 		proton = row{good, "Proton", all[0].name, ""}
 		if all[0].major < minProton {
-			proton = row{bad, "Proton", all[0].name + " · too old", advice}
+			proton = row{bad, "Proton", all[0].name + " · too old",
+				fmt.Sprintf("Nightwatch needs Proton %d or newer. In Steam, search your library for Proton and install one.", minProton)}
 		}
 		if n := len(all) - 1; n > 0 {
 			proton.value += fmt.Sprintf(" · %d older", n)
