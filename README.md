@@ -30,6 +30,34 @@ It changes nothing but its own cache in `~/.cache/bloodborne-doctor`. The progra
 The defaults are `~/games/NightwatchCoop` and `~/games/CUSA03173`. For other folders, set `NIGHTWATCH_DIR` or
 `GAME_DIR`, for example `GAME_DIR=/mnt/games/CUSA03173 just doctor`.
 
+## Download and install
+
+```sh
+sudo pacman -S --needed just jq rsync
+echo 'GAME_SOURCE=myserver:path/to/bloodborne' >> .env
+just install
+```
+
+`GAME_SOURCE` is where your own dump is: `host:path` over SSH, or a local folder such as an SSD. It must hold either
+the base game and 1.09 update as two `.pkg` files, or one archive of the finished game folder. Git ignores `.env`, so
+your server stays private. The `.pkg` files need `ps4-pkg-tool`, see [Updates](#updates).
+
+| Command | What it does |
+|---|---|
+| `just ping` | Checks that GitHub and your game server answer |
+| `just download` | Downloads both to `~/games`, without installing. Also `just get` and `just pull` |
+| `just install` | Asks first, then installs both, and downloads what is missing |
+
+Add `nightwatch` or `bloodborne` to do only that one, without the question. `nightwatchcoop` also works.
+
+- Nightwatch is always the latest stable release. If that is not the version the party uses, it says so.
+- Updating Nightwatch keeps saves, mods and settings.
+- Bloodborne is put in place only if every file matches the checksum list. It needs about 60 GB free while unpacking,
+  besides the download. An interrupted download continues when you run the command again.
+- Downloads are kept, so you can delete `~/games/bloodborne-dump` and the zip afterwards. For another folder, set
+  `DOWNLOAD_DIR`.
+- Adding Nightwatch to Steam is still [a manual step](docs/02-install-guide.md#install-on-linux).
+
 ## Documents
 
 | Document | Content |

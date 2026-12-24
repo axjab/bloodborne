@@ -11,7 +11,8 @@ CachyOS, with Nightwatch Co-op through Proton.
 | `docs/01-research.md` | the options compared, with evidence and gaps |
 | `docs/02-install-guide.md` | install and co-op steps |
 | `docs/03-game-files-checklist.md` | the game files needed, and how to check them |
-| `justfile` | the interface: `just doctor`, and the version and folders it checks |
+|`justfile`|the interface: `just doctor`, `ping`, `download` and `install`, and the version and folders they use|
+|`tools/games.sh`|the script behind `ping`, `download` and `install`; the game server comes from `GAME_SOURCE` in the ignored `.env`|
 | `tools/doctor/` | the Go program behind it: `checks.go` judges, `probe.go` looks things up, `integrity.go` compares the game with `game-1.09.sha256.gz`, `report.go` and `model.go` draw (Bubble Tea, Lip Gloss) |
 | `bin/doctor` | the built program, committed for now so nobody needs Go |
 
