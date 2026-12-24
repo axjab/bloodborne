@@ -59,6 +59,35 @@ Add `nightwatch` or `bloodborne` to do only that one, without the question. `nig
   `DOWNLOAD_DIR`.
 - Adding Nightwatch to Steam is still [a manual step](docs/02-install-guide.md#install-on-linux).
 
+## Record freezes
+
+If the whole PC freezes while playing, turn the recorder on once on that PC. It needs an NVIDIA card.
+
+```sh
+just record on
+```
+
+From then on it starts at every login and records each Nightwatch session by itself.
+
+| Command | What it does |
+|---|---|
+| `just record` | Shows whether it is on, where the recordings are, and how the last five sessions ended |
+| `just record on` | Turns it on. Run it again after moving this repo or updating it |
+| `just record off` | Turns it off and keeps the recordings |
+
+**Recordings are in `~/games/crash-logs`, one folder per session, and stay there after a reboot.** For another folder,
+set `RECORD_DIR` in `.env`. They are never deleted automatically.
+
+After a freeze, wait about 4 minutes if you can, so that Linux can report what is stuck. Then reboot, log in and run
+`just record`. The recorder writes the result at login, to `RESULT.txt` in the folder of that session:
+
+| In the recording | Points to |
+|---|---|
+| `intermapRegisterDmaMapping` or `btreeUnlink` in `kernel.log` or `kernel-full.log` | [a known NVIDIA 620 driver bug](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1540) |
+| `gpu.csv` stops before `system.csv` | the graphics driver hung |
+| Both stop together, without errors | the whole system locked up or lost power |
+| Temperatures climb just before the end | overheating |
+
 ## Documents
 
 | Document | Content |

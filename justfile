@@ -4,6 +4,7 @@
 #   ping      check that GitHub and the game server answer
 #   download  fetch Nightwatch, Bloodborne or both, without installing (also: get, pull)
 #   install   download what is missing, then install it
+#   record    record every session, to find out why a PC freezes
 #   build     rebuild bin/doctor after changing tools/doctor (needs Go)
 #
 # doctor only reads, and keeps a cache of checksums in ~/.cache/bloodborne-doctor.
@@ -12,6 +13,7 @@
 # Different folders? Set them for one run:
 #   GAME_DIR=/mnt/games/CUSA03173 just doctor
 # Or for every run, in .env, which git ignores. GAME_SOURCE, the game server, belongs there too.
+# After changing NIGHTWATCH_DIR or RECORD_DIR, or moving this repo, run `just record on` again.
 
 set dotenv-load
 set shell := ["bash", "-euo", "pipefail", "-c"]
@@ -21,8 +23,10 @@ export NIGHTWATCH_VERSION := "0.3.4"
 export NIGHTWATCH_DIR := env("NIGHTWATCH_DIR", env("HOME") / "games" / "NightwatchCoop")
 export GAME_DIR := env("GAME_DIR", env("HOME") / "games" / "CUSA03173")
 export DOWNLOAD_DIR := env("DOWNLOAD_DIR", env("HOME") / "games")
+export RECORD_DIR := env("RECORD_DIR", env("HOME") / "games" / "crash-logs")
 
 games := justfile_directory() / "tools" / "games.sh"
+recorder := justfile_directory() / "tools" / "record.sh"
 src := justfile_directory() / "tools" / "doctor"
 # Committed for now, so that nobody needs Go to run it.
 bin := justfile_directory() / "bin" / "doctor"
@@ -53,6 +57,11 @@ alias pull := download
 [no-exit-message]
 install app="":
     @{{ quote(games) }} install {{ quote(app) }}
+
+# Record every session, to find out why a PC freezes: just record [on|off|status]
+[no-exit-message]
+record action="status":
+    @{{ quote(recorder) }} {{ quote(action) }}
 
 # Rebuild bin/doctor from tools/doctor (needs Go; commit the result)
 [no-exit-message]
