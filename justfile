@@ -3,7 +3,9 @@
 #   doctor    show what this PC has, and whether it is ready to play
 #   build     rebuild bin/doctor after changing tools/doctor (needs Go)
 #
-# doctor only reads. The install steps are in docs/02-install-guide.md.
+# doctor only reads, and keeps a cache of checksums in ~/.cache/bloodborne-doctor.
+# `just doctor --full` ignores the cache and reads every game file again.
+# The install steps are in docs/02-install-guide.md.
 # Different folders? Set them for one run:
 #   GAME_DIR=/mnt/games/CUSA03173 just doctor
 
@@ -24,8 +26,8 @@ help:
 
 # Show what this PC has and whether it is ready to play (read-only)
 [no-exit-message]
-doctor:
-    @{{ quote(bin) }}
+doctor *args:
+    @{{ quote(bin) }} {{ args }}
 
 # Rebuild bin/doctor from tools/doctor (needs Go; commit the result)
 [no-exit-message]

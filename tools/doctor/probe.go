@@ -255,6 +255,8 @@ func (c config) inSteam() bool {
 }
 
 var (
+	// TITLE_ID is the last CUSA value but for user-defined ones: values are in
+	// key order, and INSTALL_DIR_SAVEDATA, the save folder, comes before it.
 	editionRE = regexp.MustCompile(`\x00(CUSA\d{5})\x00`)
 	appVerRE  = regexp.MustCompile(`\x00(\d\d\.\d\d)\x00`)
 )
@@ -264,8 +266,8 @@ var (
 // of the form 01.09; VERSION, the disc's, comes later.
 func (c config) gameInfo() (edition, version string) {
 	data, _ := os.ReadFile(filepath.Join(c.game, "sce_sys/param.sfo"))
-	if m := editionRE.FindSubmatch(data); m != nil {
-		edition = string(m[1])
+	if all := editionRE.FindAllSubmatch(data, -1); all != nil {
+		edition = string(all[len(all)-1][1])
 	}
 	if m := appVerRE.FindSubmatch(data); m != nil {
 		version = string(m[1])

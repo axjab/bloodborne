@@ -6,15 +6,14 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
 const (
-	// The clean 1.09 eboot.bin has this exact size (https://bbport.de/install/).
-	cleanEbootSize = 93825704
-	gameVersion    = "01.09"
-	gameEdition    = "CUSA03173"
-	minProton      = 10
+	gameVersion = "01.09"
+	gameEdition = "CUSA03173"
+	minProton   = 10
 	// The game is about 29 GB; leave room for shaders and saves.
 	neededBytes = 35 * gib
 )
@@ -35,9 +34,10 @@ type row struct {
 }
 
 type section struct {
-	title string
-	check func() []row
-	rows  []row
+	title    string
+	check    func() []row
+	rows     []row
+	progress *progress // nil when the check is quick
 }
 
 func (s *section) worst() status {
@@ -50,6 +50,8 @@ func (s *section) worst() status {
 
 type config struct {
 	home, nightwatch, game, version string
+	cache                           string // checksums from the last check
+	full                            bool   // read every file again
 }
 
 func loadConfig() (config, error) {
@@ -60,15 +62,27 @@ func loadConfig() (config, error) {
 	if c.home == "" || c.nightwatch == "" || c.game == "" || c.version == "" {
 		return c, errors.New("run this with `just doctor`, which sets the folders and the version")
 	}
+	switch args := os.Args[1:]; {
+	case len(args) == 1 && args[0] == "--full":
+		c.full = true
+	case len(args) > 0:
+		return c, errors.New("the only option is --full, which reads every game file again")
+	}
+	dir := os.Getenv("XDG_CACHE_HOME")
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(c.home, ".cache")
+	}
+	c.cache = filepath.Join(dir, "bloodborne-doctor", "sums")
 	return c, nil
 }
 
 func (c config) sections() []*section {
+	p := new(progress)
 	return []*section{
 		{title: "This PC", check: c.checkPC},
 		{title: "Steam", check: c.checkSteam},
 		{title: "Nightwatch", check: c.checkNightwatch},
-		{title: "Game", check: c.checkGame},
+		{title: "Game", check: func() []row { return c.checkGame(p) }, progress: p},
 	}
 }
 
@@ -154,7 +168,7 @@ func (c config) checkNightwatch() []row {
 	library := row{good, "Steam library", "added", ""}
 	if !c.inSteam() {
 		library = row{warn, "Steam library", "not added yet",
-			"In Steam: Games > Add a Non-Steam Game, pick " + nightwatchExe + ", then force Proton under Properties > Compatibility."}
+			"In Steam: Games > Add a Non-Steam Game, pick " + nightwatchExe + ", then select Proton under Properties > Compatibility."}
 	}
 	return append([]row{version, folder, library}, c.saves()...)
 }
@@ -174,7 +188,7 @@ func (c config) saves() []row {
 	return rows
 }
 
-func (c config) checkGame() []row {
+func (c config) checkGame(p *progress) []row {
 	free := freeSpace(c.game)
 	space := row{info, "Free space", size(free), ""}
 	folder := row{good, "Folder", c.short(c.game), ""}
@@ -204,16 +218,23 @@ func (c config) checkGame() []row {
 		rows = append(rows, row{good, "Files", fmt.Sprintf("%s in %d files", size(t.bytes), t.files), ""})
 	}
 
-	if st, err := os.Stat(filepath.Join(c.game, "eboot.bin")); err == nil {
-		r := row{good, "eboot.bin", "size matches the clean 1.09 file", ""}
-		if st.Size() != cleanEbootSize {
-			r = row{bad, "eboot.bin", "not the clean 1.09 file",
-				fmt.Sprintf("It is %d bytes instead of %d, so it is patched or not 1.09. Nightwatch needs the clean file and adds 60 FPS itself.", st.Size(), cleanEbootSize)}
+	edition, version := c.gameInfo()
+	if eboot := filepath.Join(c.game, "eboot.bin"); exists(eboot) {
+		r := row{good, "eboot.bin", "clean 1.09, checksum matches", ""}
+		if sum, err := imageSum(eboot); err != nil {
+			r = row{bad, "eboot.bin", "unreadable", "It is damaged or not decrypted (" + err.Error() + "). Copy it again from the 1.09 update."}
+		} else if sum != cleanImage {
+			r = row{bad, "eboot.bin", "not the clean 1.09 program",
+				"It is another version, or patched, such as a 60 FPS package. Copy the clean one from the 1.09 update. Nightwatch adds 60 FPS itself."}
+		} else {
+			version = gameVersion // param.sfo can still say 01.00
 		}
 		rows = append(rows, r)
 	}
+	if len(missing) == 0 {
+		rows = append(rows, c.checkSums(edition, p)...)
+	}
 
-	edition, version := c.gameInfo()
 	switch version {
 	case gameVersion:
 		rows = append(rows, row{good, "Update", "1.09", ""})
@@ -231,4 +252,38 @@ func (c config) checkGame() []row {
 		rows = append(rows, row{warn, "Edition", edition, "Everyone in the party should use the same edition, ideally " + gameEdition + "."})
 	}
 	return append(rows, space)
+}
+
+// checkSums compares every game file with the list for the supported edition.
+func (c config) checkSums(edition string, p *progress) []row {
+	if edition != gameEdition {
+		return []row{{warn, "Checksums", "not checked", "The checksum list is only for " + gameEdition + " with update 1.09."}}
+	}
+	res, err := checkFiles(c.game, c.cache, c.full, p)
+	if err != nil {
+		return []row{{bad, "Checksums", "could not check", "Reading the game files failed: " + strings.ReplaceAll(err.Error(), c.home, "~")}}
+	}
+	sums := row{good, "Checksums", fmt.Sprintf("all %d game files match", res.matching), ""}
+	if res.read == 0 {
+		sums.value += " · unchanged since last check"
+	}
+	if broken := slices.Concat(res.missing, res.changed); len(broken) > 0 {
+		sums = row{bad, "Checksums", fmt.Sprintf("%d missing, %d different", len(res.missing), len(res.changed)),
+			"Copy these again from your base game dump, then the 1.09 update over it: " + some(broken) + "."}
+	}
+	rows := []row{sums}
+	if n := len(res.extra); n > 0 {
+		rows = append(rows, row{warn, "Extra files", fmt.Sprintf("%d not from the game", n),
+			"Remove them if you did not add them on purpose. Mods belong in Nightwatch's own mods folder: " + some(res.extra) + "."})
+	}
+	return rows
+}
+
+// some names the first few paths and counts the rest.
+func some(paths []string) string {
+	const most = 3
+	if len(paths) <= most {
+		return strings.Join(paths, ", ")
+	}
+	return fmt.Sprintf("%s and %d more", strings.Join(paths[:most], ", "), len(paths)-most)
 }

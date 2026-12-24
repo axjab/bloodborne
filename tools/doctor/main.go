@@ -1,6 +1,6 @@
 // Command doctor shows what this PC has for Bloodborne seamless co-op and
-// whether it is ready to play. It only reads. `just doctor` builds and runs
-// it, and passes the settings in the environment.
+// whether it is ready to play. It only reads, except for its own cache of
+// checksums. `just doctor` runs it, and passes the settings in the environment.
 //
 // On a terminal, a Bubble Tea view shows progress while the checks run in
 // parallel. The report is then printed as ordinary output, so it can be

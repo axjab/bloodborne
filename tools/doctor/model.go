@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/spinner"
@@ -70,7 +71,13 @@ func (m *model) View() string {
 		if sec.rows != nil {
 			mark = m.s.mark(sec.worst()) + " "
 		}
-		b.WriteString("  " + mark + m.s.name.Render(sec.title) + "\n")
+		b.WriteString("  " + mark + m.s.name.Render(sec.title))
+		if sec.rows == nil && sec.progress != nil {
+			if n, ok := sec.progress.percent(); ok {
+				b.WriteString(m.s.faint.Render(fmt.Sprintf(" · checking files %d%%", n)))
+			}
+		}
+		b.WriteString("\n")
 	}
 	return b.String()
 }

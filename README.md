@@ -4,7 +4,8 @@ Goal: install Bloodborne on PC and play it with friends in seamless co-op.
 
 Decision: everyone plays on CachyOS, so the group uses **Nightwatch Co-op 0.3.4** through Proton.
 
-Status (2026-12-23): Nightwatch is unpacked on the first PC. A clean 1.09 game dump is still needed.
+Status (2026-12-23): on the first PC, Nightwatch is unpacked and added to Steam, and the clean 1.09 game files are
+checked. The game starts and saves in Solo. Co-op has not been tested yet.
 
 ## Check your PC
 
@@ -14,7 +15,9 @@ just doctor
 ```
 
 It shows your hardware, Proton, Nightwatch, game and saves, and lists what is left to do before you can play. It
-only reads. The program is included as `bin/doctor`; its source is in `tools/doctor/`.
+compares every game file with a checksum list, which takes about half a minute on an SSD the first time. Later runs
+only read files that changed; `just doctor --full` reads them all again, for example if you suspect a failing disk.
+It changes nothing but its own cache in `~/.cache/bloodborne-doctor`. The program is included as `bin/doctor`; its source is in `tools/doctor/`.
 
 The defaults are `~/games/NightwatchCoop` and `~/games/CUSA03173`. For other folders, set `NIGHTWATCH_DIR` or
 `GAME_DIR`, for example `GAME_DIR=/mnt/games/CUSA03173 just doctor`.
