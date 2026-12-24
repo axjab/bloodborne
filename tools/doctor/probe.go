@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -232,6 +233,95 @@ func (c config) protons() []proton {
 	}
 	slices.SortStableFunc(all, func(a, b proton) int { return b.major - a.major })
 	return all
+}
+
+// localIPs lists the IPv4 addresses of real network cards, which leaves out
+// VPNs, containers and virtual machines.
+func localIPs() string {
+	var found []string
+	cards, _ := net.Interfaces()
+	for _, card := range cards {
+		if !exists(filepath.Join("/sys/class/net", card.Name, "device")) {
+			continue
+		}
+		addrs, _ := card.Addrs()
+		for _, a := range addrs {
+			if n, ok := a.(*net.IPNet); ok && n.IP.To4() != nil {
+				found = append(found, fmt.Sprintf("%s (%s)", n.IP, card.Name))
+			}
+		}
+	}
+	if found == nil {
+		return "none · not connected"
+	}
+	return strings.Join(found, " · ")
+}
+
+// ufwState reads whether UFW is on, and whether it accepts what no rule covers.
+func ufwState(etc string) (enabled, accepts bool) {
+	conf, _ := os.ReadFile(filepath.Join(etc, "ufw/ufw.conf"))
+	defaults, _ := os.ReadFile(filepath.Join(etc, "default/ufw"))
+	return ufwOnRE.Match(conf), ufwAcceptRE.Match(defaults)
+}
+
+var (
+	ufwOnRE     = regexp.MustCompile(`(?mi)^ENABLED="?yes`)
+	ufwAcceptRE = regexp.MustCompile(`(?m)^DEFAULT_INPUT_POLICY="?ACCEPT`)
+)
+
+// ufwSources lists who may reach the port, per protocol. It reads the comment
+// UFW writes above each rule: "### tuple ### allow any 9307 0.0.0.0/0 any
+// 192.168.0.0/24 in", which is action, protocol, port, destination, source
+// port, source and direction. It does not weigh deny rules against them.
+func ufwSources(rules string, port int) (tcp, udp []string) {
+	for line := range strings.Lines(rules) {
+		tuple, ok := strings.CutPrefix(line, "### tuple ### ")
+		if !ok {
+			continue
+		}
+		tuple, _, _ = strings.Cut(tuple, " comment=")
+		f := strings.Fields(tuple)
+		if len(f) < 7 || !strings.HasPrefix(f[0], "allow") || f[4] != "any" || !coversPort(f[2], port) {
+			continue
+		}
+		direction, card, _ := strings.Cut(f[len(f)-1], "_")
+		if direction != "in" {
+			continue
+		}
+		from := f[5]
+		if from == "0.0.0.0/0" {
+			from = "anywhere"
+		}
+		if card != "" {
+			from += " on " + card
+		}
+		if f[1] != "udp" && !slices.Contains(tcp, from) {
+			tcp = append(tcp, from)
+		}
+		if f[1] != "tcp" && !slices.Contains(udp, from) {
+			udp = append(udp, from)
+		}
+	}
+	return tcp, udp
+}
+
+// coversPort understands UFW's "any", "9307", "80,9307" and "9300:9400".
+func coversPort(spec string, port int) bool {
+	if spec == "any" {
+		return true
+	}
+	for part := range strings.SplitSeq(spec, ",") {
+		first, last, ranged := strings.Cut(part, ":")
+		if !ranged {
+			last = first
+		}
+		from, err1 := strconv.Atoi(first)
+		to, err2 := strconv.Atoi(last)
+		if err1 == nil && err2 == nil && from <= port && port <= to {
+			return true
+		}
+	}
+	return false
 }
 
 func (c config) nightwatchVersion() string {

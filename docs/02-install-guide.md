@@ -124,7 +124,12 @@ Source: [hosting guide](https://github.com/vladtepes22/NightwatchCoop/blob/main/
 Only the host needs a reachable port.
 
 1. Read the **Network line** on the host's Play page while the game runs.
-2. On Windows, press **Fix firewall issues** on the host's Play page.
+2. On Windows, press **Fix firewall issues** on the host's Play page. On Linux with UFW, `just doctor` shows whether
+   the port is open. To open it on the host for your home network, with your own network's address:
+
+   ```sh
+   sudo ufw allow from 192.168.0.0/24 to any port 9307 comment Nightwatch
+   ```
 3. Let another player host.
 4. Forward port **9307, TCP and UDP**, to the host and restart the game.
 5. Or use a VPN such as Tailscale: set **Party type** to **Local** and send the party code.

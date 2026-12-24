@@ -22,7 +22,8 @@ sudo pacman -S --needed just
 just doctor
 ```
 
-It shows your hardware, Proton, Nightwatch, game and saves, and lists what is left to do before you can play. It
+It shows your hardware, Proton, Nightwatch, game and saves, and lists what is left to do before you can play. For
+hosting, it also shows this PC's local IP and whether the UFW firewall lets guests in; guests can ignore that. It
 compares every game file with a checksum list, which takes about half a minute on an SSD the first time. Later runs
 only read files that changed; `just doctor --full` reads them all again, for example if you suspect a failing disk.
 It changes nothing but its own cache in `~/.cache/bloodborne-doctor`. The program is included as `bin/doctor`; its source is in `tools/doctor/`.

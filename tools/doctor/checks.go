@@ -14,6 +14,7 @@ const (
 	gameVersion = "01.09"
 	gameEdition = "CUSA03173"
 	minProton   = 10
+	partyPort   = 9307 // TCP and UDP, on the host only
 	// The game is about 29 GB; leave room for shaders and saves.
 	neededBytes = 35 * gib
 )
@@ -171,7 +172,44 @@ func (c config) checkNightwatch() []row {
 		library = row{warn, "Steam library", "not added yet",
 			"In Steam: Games > Add a Non-Steam Game, pick " + nightwatchExe + ", then select Proton under Properties > Compatibility."}
 	}
-	return append([]row{version, folder, library}, c.saves()...)
+	rows := append([]row{version, folder, library}, c.saves()...)
+	return append(rows, row{info, "Local IP", localIPs(), ""}, checkHosting("/etc"))
+}
+
+// checkHosting tells whether UFW lets guests in. Only a host needs that, so a
+// closed port is not a problem to fix.
+func checkHosting(etc string) row {
+	r := row{info, "Hosting", "", ""}
+	enabled, accepts := ufwState(etc)
+	switch {
+	case !enabled:
+		r.value = "UFW is off"
+		return r
+	case accepts:
+		r.value = "UFW lets everything in"
+		return r
+	}
+	rules, err := os.ReadFile(filepath.Join(etc, "ufw/user.rules"))
+	if err != nil {
+		r.value = "UFW is on · cannot read its rules"
+		return r
+	}
+	tcp, udp := ufwSources(string(rules), partyPort)
+	var both []string
+	for _, s := range tcp {
+		if slices.Contains(udp, s) {
+			both = append(both, s)
+		}
+	}
+	switch {
+	case len(both) > 0:
+		r.st, r.value = good, fmt.Sprintf("port %d allowed in UFW from %s", partyPort, strings.Join(both, ", "))
+	case len(tcp)+len(udp) > 0:
+		r.value = fmt.Sprintf("port %d only partly open in UFW · needs TCP and UDP", partyPort)
+	default:
+		r.value = fmt.Sprintf("port %d closed in UFW · joining still works", partyPort)
+	}
+	return r
 }
 
 func (c config) saves() []row {
