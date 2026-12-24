@@ -25,6 +25,7 @@ const (
 	firmwareDir = "/usr/lib/firmware/nvidia"
 	patchedPath = "updates/driver-fix/nvidia.ko.zst" // below modulesDir/<kernel>
 	efivarsDir  = "/sys/firmware/efi/efivars"
+	crashConfig = "/etc/limine-entry-tool.d/crash-reports.conf" // `just crash on` writes it
 	freezeDoc   = "docs/04-incident-2026-12-24.md"
 	// The bug is in every version between these. Raise the second one only
 	// after checking memdescDestroy in the source of the newer version.
@@ -59,6 +60,9 @@ func (c config) checkFreezes() []row {
 	reports := row{good, "Crash reports", "on · a frozen PC restarts itself and saves one", ""}
 	if !crashReportsOn() {
 		reports = row{warn, "Crash reports", "off · a freeze would leave no trace", "Turn them on: just crash on"}
+		if exists(crashConfig) {
+			reports.value, reports.advice = "not ready until a restart", "Restart the PC. If this stays, run just crash on again."
+		}
 	}
 	rows = append(rows, reports)
 	if last := lastReport(efivarsDir); last != "" {
