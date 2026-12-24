@@ -33,6 +33,17 @@ It changes nothing but its own cache in `~/.cache/bloodborne-doctor`. The progra
 The defaults are `~/games/NightwatchCoop` and `~/games/CUSA03173`. For other folders, set `NIGHTWATCH_DIR` or
 `GAME_DIR`, for example `GAME_DIR=/mnt/games/CUSA03173 just doctor`.
 
+## Keep this repo up to date
+
+Every `just` command looks for updates in the background, without slowing the command down. If there are any, a popup
+says so once, and each `just` command shows a line until you have them. `just doctor` warns about it too.
+
+```sh
+just update
+```
+
+It does the same as `git pull`, and never overwrites your own changes. Without a network, nothing happens.
+
 ## Download and install
 
 ```sh

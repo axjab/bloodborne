@@ -7,8 +7,10 @@
 #   record    record every session, to find out why a PC freezes
 #   pad       make the game see the controller in party games
 #   crash     let a frozen PC restart itself and save a crash report (asks for the sudo password)
+#   update    get the newest version of this repo
 #   build     rebuild bin/doctor after changing tools/doctor (needs Go)
 #
+# Every command first looks for updates of this repo, in the background.
 # doctor only reads, and keeps a cache of checksums in ~/.cache/bloodborne-doctor.
 # `just doctor --full` ignores the cache and reads every game file again.
 # The install steps are in docs/02-install-guide.md.
@@ -28,11 +30,16 @@ export DOWNLOAD_DIR := env("DOWNLOAD_DIR", env("HOME") / "games")
 export RECORD_DIR := env("RECORD_DIR", env("HOME") / "games" / "crash-logs")
 # The patched NVIDIA driver, see docs/04-incident-2026-12-24.md.
 export DRIVER_FIX_DIR := env("DRIVER_FIX_DIR", env("HOME") / "games" / "driver-fix")
+export REPO_DIR := justfile_directory()
+
+# just evaluates this before any recipe, so every command looks for updates. It never waits for the network.
+_updates := `tools/update.sh check || true`
 
 games := justfile_directory() / "tools" / "games.sh"
 recorder := justfile_directory() / "tools" / "record.sh"
 pad := justfile_directory() / "tools" / "pad.py"
 crash := justfile_directory() / "tools" / "crash.sh"
+updater := justfile_directory() / "tools" / "update.sh"
 src := justfile_directory() / "tools" / "doctor"
 # Committed for now, so that nobody needs Go to run it.
 bin := justfile_directory() / "bin" / "doctor"
@@ -82,6 +89,11 @@ crash set="":
 [no-exit-message]
 pad set="":
     @{{ quote(pad) }} {{ quote(set) }}
+
+# Update this repo
+[no-exit-message]
+update:
+    @{{ quote(updater) }} pull
 
 # Rebuild doctor (needs Go)
 [no-exit-message]

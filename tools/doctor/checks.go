@@ -52,6 +52,7 @@ func (s *section) worst() status {
 type config struct {
 	home, nightwatch, game, version string
 	driverFix, records              string // the patched NVIDIA driver, the recordings of `just record`
+	repo                            string // this repo
 	cache                           string // checksums from the last check
 	full                            bool   // read every file again
 }
@@ -61,8 +62,9 @@ func loadConfig() (config, error) {
 		home: os.Getenv("HOME"), nightwatch: os.Getenv("NIGHTWATCH_DIR"),
 		game: os.Getenv("GAME_DIR"), version: os.Getenv("NIGHTWATCH_VERSION"),
 		driverFix: os.Getenv("DRIVER_FIX_DIR"), records: os.Getenv("RECORD_DIR"),
+		repo: os.Getenv("REPO_DIR"),
 	}
-	if slices.Contains([]string{c.home, c.nightwatch, c.game, c.version, c.driverFix, c.records}, "") {
+	if slices.Contains([]string{c.home, c.nightwatch, c.game, c.version, c.driverFix, c.records, c.repo}, "") {
 		return c, errors.New("run this with `just doctor`, which sets the folders and the version")
 	}
 	switch args := os.Args[1:]; {
@@ -82,12 +84,27 @@ func loadConfig() (config, error) {
 func (c config) sections() []*section {
 	p := new(progress)
 	return []*section{
+		{title: "This repo", check: c.checkRepo},
 		{title: "This PC", check: c.checkPC},
 		{title: "Freezes", check: c.checkFreezes},
 		{title: "Steam", check: c.checkSteam},
 		{title: "Nightwatch", check: c.checkNightwatch},
 		{title: "Game", check: func() []row { return c.checkGame(p) }, progress: p},
 	}
+}
+
+// checkRepo waits a few seconds at most for the fetch that `just` started.
+func (c config) checkRepo() []row {
+	out, _ := exec.Command(filepath.Join(c.repo, "tools/update.sh"), "status").Output()
+	state, count, _ := strings.Cut(strings.TrimSpace(string(out)), " ")
+	switch state {
+	case "current":
+		return []row{{good, "Version", "up to date", ""}}
+	case "behind":
+		return []row{{warn, "Version", "outdated · new changes: " + count,
+			"This report and the fixes may be out of date. Run just update (or git pull), then just doctor again."}}
+	}
+	return []row{{info, "Version", "could not look for updates", ""}}
 }
 
 func (c config) checkPC() []row {
