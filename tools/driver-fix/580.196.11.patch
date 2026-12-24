@@ -1,0 +1,90 @@
+--- a/src/nvidia/src/kernel/gpu/mem_mgr/mem_desc.c
++++ b/src/nvidia/src/kernel/gpu/mem_mgr/mem_desc.c
+@@ -551,20 +551,31 @@
+     MEMORY_DESCRIPTOR *pMemDesc
+ )
+ {
+-    // Allow null frees
+-    if (!pMemDesc)
++    static NvU32 longestChain = 256;
++    MEMORY_DESCRIPTOR *pDeferredFreeList = NULL;
++    NvU32 parentChainLength = 0;
++
++    //
++    // A descriptor can sit at the end of a long chain of parents. Destroying
++    // the chain recursively overflows the kernel stack (NVIDIA issue 1547), so
++    // walk it in a loop. Frees are deferred to keep the original order: a
++    // descriptor is freed only after all its parents.
++    //
++    while (pMemDesc != NULL)
+     {
+-        return;
+-    }
++        MEM_DESC_DESTROY_CALLBACK *pCb;
++        MEM_DESC_DESTROY_CALLBACK *pNext;
++        MEMORY_DESCRIPTOR *pParent;
+ 
+-    memdescRemoveRef(pMemDesc);
++        memdescRemoveRef(pMemDesc);
+ 
+-    // if still more references are there for pMemDesc (pMemDesc->RefCount != 0), then bail out.
++        // if still more references are there for pMemDesc (pMemDesc->RefCount != 0), then bail out.
++        if (pMemDesc->RefCount != 0)
++        {
++            break;
++        }
+ 
+-    if (pMemDesc->RefCount == 0)
+-    {
+-        MEM_DESC_DESTROY_CALLBACK *pCb = memdescGetDestroyCallbackList(pMemDesc);
+-        MEM_DESC_DESTROY_CALLBACK *pNext;
++        pCb = memdescGetDestroyCallbackList(pMemDesc);
+ 
+         if (pMemDesc->_flags & MEMDESC_FLAGS_DUMMY_TOPLEVEL)
+         {
+@@ -641,12 +652,13 @@
+             pMemDesc->pPteEgmMappings = NULL;
+         }
+ 
+-        if (pMemDesc->_pParentDescriptor)
++        pParent = pMemDesc->_pParentDescriptor;
++        if (pParent != NULL)
+         {
+             if ((pMemDesc->_flags & MEMDESC_FLAGS_PRE_ALLOCATED) == 0)
+-                pMemDesc->_pParentDescriptor->childDescriptorCnt--;
+-            memdescDestroy(pMemDesc->_pParentDescriptor);
++                pParent->childDescriptorCnt--;
+             pMemDesc->_pParentDescriptor = NULL;
++            parentChainLength++;
+         }
+ 
+         // Verify memdesc is not top
+@@ -654,8 +666,27 @@
+ 
+         if ((pMemDesc->_flags & MEMDESC_FLAGS_PRE_ALLOCATED) == 0)
+         {
+-            portMemFree(pMemDesc);
++            // The parent link is free now; reuse it for the deferred list.
++            pMemDesc->_pParentDescriptor = pDeferredFreeList;
++            pDeferredFreeList = pMemDesc;
+         }
++
++        pMemDesc = pParent;
++    }
++
++    while (pDeferredFreeList != NULL)
++    {
++        MEMORY_DESCRIPTOR *pNextFree = pDeferredFreeList->_pParentDescriptor;
++
++        portMemFree(pDeferredFreeList);
++        pDeferredFreeList = pNextFree;
++    }
++
++    if (parentChainLength > longestChain)
++    {
++        longestChain = parentChainLength;
++        NV_PRINTF(LEVEL_ERROR, "memdesc-fix: freed a chain of %u descriptors without recursion\n",
++                  parentChainLength);
+     }
+ }
+ 
