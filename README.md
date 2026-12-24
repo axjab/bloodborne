@@ -24,7 +24,8 @@ just doctor
 
 It shows your hardware, Proton, Nightwatch, game and saves, and lists what is left to do before you can play. The
 Freezes card tells whether this PC has the NVIDIA driver bug that freezes everything, whether the patched driver is
-really running, and what the last crash report says. For
+really running, and what the last crash report says. The Bluetooth card shows whether the controller connected after the
+last few starts, and what was done to the adapter; `docs/06-bluetooth.md` explains it. For
 hosting, it also shows this PC's local IP and whether the UFW firewall lets guests in; guests can ignore that. It
 compares every game file with a checksum list, which takes about half a minute on an SSD the first time. Later runs
 only read files that changed; `just doctor --full` reads them all again, for example if you suspect a failing disk.

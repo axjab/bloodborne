@@ -87,6 +87,7 @@ func (c config) sections() []*section {
 		{title: "This repo", check: c.checkRepo},
 		{title: "This PC", check: c.checkPC},
 		{title: "Freezes", check: c.checkFreezes},
+		{title: "Bluetooth", check: c.checkBluetooth},
 		{title: "Steam", check: c.checkSteam},
 		{title: "Nightwatch", check: c.checkNightwatch},
 		{title: "Game", check: func() []row { return c.checkGame(p) }, progress: p},

@@ -13,6 +13,7 @@ CachyOS, with Nightwatch Co-op through Proton.
 | `docs/03-game-files-checklist.md` | the game files needed, and how to check them |
 |`docs/04-incident-2026-12-24.md`|start here when a controller fails or a PC freezes: steps, evidence, open questions|
 |`docs/05-controller-bug-report.md`|the controller bug report for Nightwatch, ready to post|
+|`docs/06-bluetooth.md`|why the controller does not connect to `xenon` after a restart: observations, suspects, and the tests with their results|
 |`justfile`|the interface: `just doctor`, `ping`, `download`, `install`, `record`, `crash` and `pad`, and the version and folders they use|
 |`tools/driver-fix/`|patches for the NVIDIA driver bug that freezes the PCs, and the script that installs the built modules; the modules stay in `~/games/driver-fix`, outside this repo|
 |`tools/games.sh`|the script behind `ping`, `download` and `install`; the game server comes from `GAME_SOURCE` in the ignored `.env`|
@@ -20,7 +21,7 @@ CachyOS, with Nightwatch Co-op through Proton.
 |`tools/pad.py`|the script behind `pad`, and the user service it installs: makes the game see the controller in party games|
 |`tools/record.sh`|the script behind `record`, and the user service it installs; recordings go to `RECORD_DIR`, outside this repo|
 |`tools/update.sh`|the script behind `update`, and the background `git fetch` that every `just` command starts through the `_updates` variable|
-| `tools/doctor/` | the Go program behind it: `checks.go` judges, `probe.go` looks things up, `freezes.go` does both for the NVIDIA driver bug, `integrity.go` compares the game with `game-1.09.sha256.gz`, `report.go` and `model.go` draw (Bubble Tea, Lip Gloss) |
+| `tools/doctor/` | the Go program behind it: `checks.go` judges, `probe.go` looks things up, `freezes.go` does both for the NVIDIA driver bug, `bluetooth.go` for the Bluetooth history, `integrity.go` compares the game with `game-1.09.sha256.gz`, `report.go` and `model.go` draw (Bubble Tea, Lip Gloss) |
 | `bin/doctor` | the built program, committed for now so nobody needs Go |
 
 ## Rules
