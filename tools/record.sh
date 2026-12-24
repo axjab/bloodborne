@@ -174,6 +174,6 @@ case ${1-} in
     run) run ;;
     on) turn_on; status ;;
     off) turn_off; status ;;
-    status) status ;;
+    status | '') status ;;
     *) die "Usage: just record [on|off|status]" ;;
 esac

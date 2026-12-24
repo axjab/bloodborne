@@ -31,21 +31,25 @@ src := justfile_directory() / "tools" / "doctor"
 # Committed for now, so that nobody needs Go to run it.
 bin := justfile_directory() / "bin" / "doctor"
 
-# List recipes
-help:
-    @just --justfile {{ quote(justfile()) }} --list --unsorted
+# The comment above each recipe is its help text. Up to 28 characters keeps `just` within 50 columns.
 
-# Show what this PC has and whether it is ready to play (read-only)
+# Show this list
+help:
+    @just --justfile {{ quote(justfile()) }} --list --unsorted --no-aliases
+    @echo
+    @echo "app: nightwatch or bloodborne. Empty: both."
+
+# Is this PC ready to play?
 [no-exit-message]
 doctor *args:
     @{{ quote(bin) }} {{ args }}
 
-# Check that the servers answer: just ping [nightwatch|bloodborne]
+# Check the servers answer
 [no-exit-message]
 ping app="":
     @{{ quote(games) }} ping {{ quote(app) }}
 
-# Download without installing: just download [nightwatch|bloodborne]
+# Download only
 [no-exit-message]
 download app="":
     @{{ quote(games) }} download {{ quote(app) }}
@@ -53,17 +57,17 @@ download app="":
 alias get := download
 alias pull := download
 
-# Download what is missing, then install or update: just install [nightwatch|bloodborne]
+# Download, install or update
 [no-exit-message]
 install app="":
     @{{ quote(games) }} install {{ quote(app) }}
 
-# Record every session, to find out why a PC freezes: just record [on|off|status]
+# Log freezes: on, off, status
 [no-exit-message]
-record action="status":
-    @{{ quote(recorder) }} {{ quote(action) }}
+record set="":
+    @{{ quote(recorder) }} {{ quote(set) }}
 
-# Rebuild bin/doctor from tools/doctor (needs Go; commit the result)
+# Rebuild doctor (needs Go)
 [no-exit-message]
 build:
     #!/usr/bin/env bash
