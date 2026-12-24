@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Add or remove the patched NVIDIA driver that stops the PC from freezing, and keep crash reports on.
+# Add or remove the patched NVIDIA driver that stops the PC from freezing.
 # Run as root: driver-fix.sh install|remove. The modules (*.ko.zst) sit next to this script.
 set -euo pipefail
 
 export PATH=/usr/bin
 
 readonly MODULES=(nvidia.ko.zst nvidia-drm.ko.zst nvidia-modeset.ko.zst nvidia-peermem.ko.zst nvidia-uvm.ko.zst)
-readonly SYSCTL_FILE=/etc/sysctl.d/99-crash-reports.conf
-readonly TMPFILES_FILE=/etc/tmpfiles.d/crash-reports.conf
 
 main() {
     require_root
@@ -16,13 +14,11 @@ main() {
         install)
             require_matching_system
             install_modules
-            enable_crash_reports
             require_patched_driver_selected
             echo "Installed for kernel $kernel, driver $driver. Restart the PC."
             ;;
         remove)
             remove_modules
-            disable_crash_reports
             echo 'Removed. Restart the PC to go back to the normal driver.'
             ;;
         *)
@@ -67,23 +63,6 @@ install_modules() {
     depmod "$kernel"
 }
 
-enable_crash_reports() {
-    install -d -m 0755 "${SYSCTL_FILE%/*}" "${TMPFILES_FILE%/*}"
-    cat >"$SYSCTL_FILE" <<'EOF'
-# Restart 30 s after a kernel crash or lockup, so that a report is saved.
-kernel.watchdog = 1
-kernel.nmi_watchdog = 1
-kernel.hardlockup_panic = 1
-kernel.softlockup_panic = 1
-kernel.panic_on_oops = 1
-kernel.panic = 30
-EOF
-    cat >"$TMPFILES_FILE" <<'EOF'
-# Save crash reports in the firmware.
-w /sys/module/efi_pstore/parameters/pstore_disable - - - - N
-EOF
-}
-
 require_patched_driver_selected() {
     local selected
     selected=$(modinfo -k "$kernel" -F filename nvidia)
@@ -101,10 +80,6 @@ remove_modules() {
     if [[ -d "$kernel_dir/kernel" ]]; then
         depmod "$kernel"
     fi
-}
-
-disable_crash_reports() {
-    rm -f "$SYSCTL_FILE" "$TMPFILES_FILE"
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

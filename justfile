@@ -6,6 +6,7 @@
 #   install   download what is missing, then install it
 #   record    record every session, to find out why a PC freezes
 #   pad       make the game see the controller in party games
+#   crash     let a frozen PC restart itself and save a crash report (asks for the sudo password)
 #   build     rebuild bin/doctor after changing tools/doctor (needs Go)
 #
 # doctor only reads, and keeps a cache of checksums in ~/.cache/bloodborne-doctor.
@@ -25,10 +26,13 @@ export NIGHTWATCH_DIR := env("NIGHTWATCH_DIR", env("HOME") / "games" / "Nightwat
 export GAME_DIR := env("GAME_DIR", env("HOME") / "games" / "CUSA03173")
 export DOWNLOAD_DIR := env("DOWNLOAD_DIR", env("HOME") / "games")
 export RECORD_DIR := env("RECORD_DIR", env("HOME") / "games" / "crash-logs")
+# The patched NVIDIA driver, see docs/04-incident-2026-12-24.md.
+export DRIVER_FIX_DIR := env("DRIVER_FIX_DIR", env("HOME") / "games" / "driver-fix")
 
 games := justfile_directory() / "tools" / "games.sh"
 recorder := justfile_directory() / "tools" / "record.sh"
 pad := justfile_directory() / "tools" / "pad.py"
+crash := justfile_directory() / "tools" / "crash.sh"
 src := justfile_directory() / "tools" / "doctor"
 # Committed for now, so that nobody needs Go to run it.
 bin := justfile_directory() / "bin" / "doctor"
@@ -68,6 +72,11 @@ install app="":
 [no-exit-message]
 record set="":
     @{{ quote(recorder) }} {{ quote(set) }}
+
+# Crash reports: on, off
+[no-exit-message]
+crash set="":
+    @{{ quote(crash) }} {{ quote(set) }}
 
 # Fix controller: on, off
 [no-exit-message]

@@ -51,6 +51,7 @@ func (s *section) worst() status {
 
 type config struct {
 	home, nightwatch, game, version string
+	driverFix, records              string // the patched NVIDIA driver, the recordings of `just record`
 	cache                           string // checksums from the last check
 	full                            bool   // read every file again
 }
@@ -59,8 +60,9 @@ func loadConfig() (config, error) {
 	c := config{
 		home: os.Getenv("HOME"), nightwatch: os.Getenv("NIGHTWATCH_DIR"),
 		game: os.Getenv("GAME_DIR"), version: os.Getenv("NIGHTWATCH_VERSION"),
+		driverFix: os.Getenv("DRIVER_FIX_DIR"), records: os.Getenv("RECORD_DIR"),
 	}
-	if c.home == "" || c.nightwatch == "" || c.game == "" || c.version == "" {
+	if slices.Contains([]string{c.home, c.nightwatch, c.game, c.version, c.driverFix, c.records}, "") {
 		return c, errors.New("run this with `just doctor`, which sets the folders and the version")
 	}
 	switch args := os.Args[1:]; {
@@ -81,6 +83,7 @@ func (c config) sections() []*section {
 	p := new(progress)
 	return []*section{
 		{title: "This PC", check: c.checkPC},
+		{title: "Freezes", check: c.checkFreezes},
 		{title: "Steam", check: c.checkSteam},
 		{title: "Nightwatch", check: c.checkNightwatch},
 		{title: "Game", check: func() []row { return c.checkGame(p) }, progress: p},
