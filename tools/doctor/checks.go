@@ -193,8 +193,26 @@ func (c config) checkNightwatch() []row {
 		library = row{warn, "Steam library", "not added yet",
 			"In Steam: Games > Add a Non-Steam Game, pick " + nightwatchExe + ", then select Proton under Properties > Compatibility."}
 	}
-	rows := append([]row{version, folder, library}, c.saves()...)
+	rows := append([]row{version, folder, library, c.guestInPlace()}, c.saves()...)
 	return append(rows, row{info, "Local IP", localIPs(), ""}, checkHosting("/etc"))
+}
+
+// guestInPlace shows BB_GUEST_IN_PLACE without judging it: whether 0 or the
+// default is better is still being observed (docs/04-incident-2026-12-24.md).
+// A change only counts from the next game on, so it names both.
+func (c config) guestInPlace() row {
+	set := "launcher settings not found"
+	if env, ok := c.extraVariables(); ok {
+		set = "not set in the launcher"
+		if all := guestInPlaceRE.FindAllStringSubmatch(env, -1); all != nil {
+			set = "set to " + all[len(all)-1][1] + " in the launcher"
+		}
+	}
+	used := "unknown"
+	if v := c.lastGuestInPlace(); v != "" {
+		used = v
+	}
+	return row{info, "GUEST_IN_PLACE", set + " · latest game used: " + used, ""}
 }
 
 // checkHosting tells whether UFW lets guests in. Only a host needs that, so a

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -330,6 +331,51 @@ func (c config) nightwatchVersion() string {
 	// PowerShell can write a byte order mark, which JSON does not allow.
 	json.Unmarshal(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf")), &p)
 	return p.Version
+}
+
+var guestInPlaceRE = regexp.MustCompile(`(?:^|[\s;,])BB_GUEST_IN_PLACE=([^\s;,]+)`)
+
+// extraVariables reads "Extra variables" from the launcher's settings. They
+// are in the Proton folder of its Steam shortcut; adding it to Steam again
+// makes a new folder, so the newest settings count.
+func (c config) extraVariables() (env string, ok bool) {
+	var newest time.Time
+	for _, root := range c.steamRoots() {
+		files, _ := filepath.Glob(filepath.Join(root, "steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/Roaming/nightwatch/settings.json"))
+		for _, f := range files {
+			st, err := os.Stat(f)
+			if err != nil || !st.ModTime().After(newest) {
+				continue
+			}
+			data, _ := os.ReadFile(f)
+			var s struct {
+				ExtraEnv string `json:"extra_env"`
+			}
+			if json.Unmarshal(data, &s) == nil {
+				newest, env, ok = st.ModTime(), s.ExtraEnv, true
+			}
+		}
+	}
+	return env, ok
+}
+
+// lastGuestInPlace tells which value the latest game started with. The game
+// logs a line only for 1, always before the line about its arenas.
+func (c config) lastGuestInPlace() string {
+	f, err := os.Open(filepath.Join(c.nightwatch, "logs/last_session.log"))
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	for lines := bufio.NewScanner(f); lines.Scan(); {
+		switch line := lines.Text(); {
+		case strings.Contains(line, "(BB_GUEST_IN_PLACE=1)"):
+			return "1"
+		case strings.HasPrefix(line, "Guest memory: GPU arenas of"):
+			return "0"
+		}
+	}
+	return ""
 }
 
 func (c config) inSteam() bool {
