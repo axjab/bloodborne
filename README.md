@@ -7,6 +7,14 @@ Decision: everyone plays on CachyOS, so the group uses **Nightwatch Co-op 0.3.4*
 Status (2026-12-23): on the first PC, Nightwatch is unpacked and added to Steam, and the clean 1.09 game files are
 checked. The game starts and saves in Solo. Co-op has not been tested yet.
 
+## Updates
+
+Extract PS4 .pkg files with `https://github.com/xXJSONDeruloXx/ps4-pkg-tools`
+Use `make` to build binaries in build/, then
+```bash
+ps4-pkg-tool *.pkg ./output
+```
+
 ## Check your PC
 
 ```sh
