@@ -12,6 +12,7 @@ CachyOS, with Nightwatch Co-op through Proton.
 | `docs/02-install-guide.md` | install and co-op steps |
 | `docs/03-game-files-checklist.md` | the game files needed, and how to check them |
 |`docs/04-incident-2026-12-24.md`|start here when a controller fails or a PC freezes: steps, evidence, open questions|
+|`docs/05-controller-bug-report.md`|the controller bug report for Nightwatch, ready to post|
 |`justfile`|the interface: `just doctor`, `ping`, `download`, `install`, `record` and `pad`, and the version and folders they use|
 |`tools/games.sh`|the script behind `ping`, `download` and `install`; the game server comes from `GAME_SOURCE` in the ignored `.env`|
 |`tools/pad.py`|the script behind `pad`, and the user service it installs: makes the game see the controller in party games|

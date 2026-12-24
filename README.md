@@ -114,6 +114,7 @@ After a freeze, wait about 4 minutes if you can, so that Linux can report what i
 | [docs/02-install-guide.md](docs/02-install-guide.md) | Official install and co-op steps for the two options worth using |
 | [docs/03-game-files-checklist.md](docs/03-game-files-checklist.md) | Which game files are needed, and how to check them |
 | [docs/04-incident-2026-12-24.md](docs/04-incident-2026-12-24.md) | The controller problem and the PC freezes: what to do if they come back, the evidence and what is still unknown |
+| [docs/05-controller-bug-report.md](docs/05-controller-bug-report.md) | The controller bug report for Nightwatch, ready to post |
 
 ## Conclusion
 
