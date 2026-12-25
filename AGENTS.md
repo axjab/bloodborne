@@ -14,6 +14,7 @@ CachyOS, with Nightwatch Co-op through Proton.
 |`docs/04-incident-2026-12-24.md`|start here when a controller fails or a PC freezes: steps, evidence, open questions|
 |`docs/05-controller-bug-report.md`|the controller bug report for Nightwatch, ready to post|
 |`docs/06-bluetooth.md`|why the controller does not connect to `xenon` after a restart: observations, suspects, and the tests with their results|
+|`docs/07-gpu-hang-bug-report.md`|draft bug report for Nightwatch: the game hangs or crashes, but the PC keeps working|
 |`justfile`|the interface: `just doctor`, `ping`, `download`, `install`, `record`, `crash` and `pad`, and the version and folders they use|
 |`tools/driver-fix/`|patches for the NVIDIA driver bug that freezes the PCs, and the script that installs the built modules; the modules stay in `~/games/driver-fix`, outside this repo|
 |`tools/games.sh`|the script behind `ping`, `download` and `install`; the game server comes from `GAME_SOURCE` in the ignored `.env`|
