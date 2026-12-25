@@ -1,2 +1,4 @@
 # Private settings, such as the game server
 .env
+# Private writing notes
+VOICE.md

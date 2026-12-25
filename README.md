@@ -4,8 +4,12 @@ Goal: install Bloodborne on PC and play it with friends in seamless co-op.
 
 Decision: everyone plays on CachyOS, so the group uses **Nightwatch Co-op 0.3.4** through Proton.
 
-Status (2026-12-23): on the first PC, Nightwatch is unpacked and added to Steam, and the clean 1.09 game files are
-checked. The game starts and saves in Solo. Co-op has not been tested yet.
+Status (2026-12-25): co-op works between two PCs, for hours at a time, but two problems are not solved:
+
+- **The game hangs** on both PCs, while the PC keeps working. It looks like a bug in Nightwatch:
+  [findings](docs/08-incident-2026-12-25.md).
+- **The whole PC froze** on 23 and 24 December, and not since. The one crash report points to an NVIDIA driver bug, but
+  [why the freezes stopped is unknown](docs/08-incident-2026-12-25.md#why-the-whole-pc-no-longer-freezes).
 
 ## Updates
 
@@ -130,6 +134,7 @@ After a freeze, wait about 4 minutes if you can, so that Linux can report what i
 | [docs/04-incident-2026-12-24.md](docs/04-incident-2026-12-24.md) | The controller problem and the PC freezes: what to do if they come back, the evidence and what is still unknown |
 | [docs/05-controller-bug-report.md](docs/05-controller-bug-report.md) | The controller bug report for Nightwatch, ready to post |
 | [docs/07-gpu-hang-bug-report.md](docs/07-gpu-hang-bug-report.md) | Draft bug report for Nightwatch: the game hangs or crashes, but the PC keeps working |
+| [docs/08-incident-2026-12-25.md](docs/08-incident-2026-12-25.md) | The newest hangs on both PCs, where the graphics card gets stuck, and the next thing to test |
 
 ## Conclusion
 

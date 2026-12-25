@@ -15,6 +15,7 @@ CachyOS, with Nightwatch Co-op through Proton.
 |`docs/05-controller-bug-report.md`|the controller bug report for Nightwatch, ready to post|
 |`docs/06-bluetooth.md`|why the controller does not connect to `xenon` after a restart: observations, suspects, and the tests with their results|
 |`docs/07-gpu-hang-bug-report.md`|draft bug report for Nightwatch: the game hangs or crashes, but the PC keeps working|
+|`docs/08-incident-2026-12-25.md`|log of the newest hangs on both PCs, one entry each, the cause as far as known, and the next test; add new incidents here|
 |`justfile`|the interface: `just doctor`, `ping`, `download`, `install`, `record`, `crash` and `pad`, and the version and folders they use|
 |`tools/driver-fix/`|patches for the NVIDIA driver bug that freezes the PCs, and the script that installs the built modules; the modules stay in `~/games/driver-fix`, outside this repo|
 |`tools/games.sh`|the script behind `ping`, `download` and `install`; the game server comes from `GAME_SOURCE` in the ignored `.env`|
@@ -24,6 +25,7 @@ CachyOS, with Nightwatch Co-op through Proton.
 |`tools/update.sh`|the script behind `update`, and the background `git fetch` that every `just` command starts through the `_updates` variable|
 | `tools/doctor/` | the Go program behind it: `checks.go` judges, `probe.go` looks things up, `freezes.go` does both for the NVIDIA driver bug, `bluetooth.go` for the Bluetooth history, `integrity.go` compares the game with `game-1.09.sha256.gz`, `report.go` and `model.go` draw (Bubble Tea, Lip Gloss) |
 | `bin/doctor` | the built program, committed for now so nobody needs Go |
+|`VOICE.md`|how the owner writes, ignored by git; read it before drafting any text they will post, and create it with them if it is missing|
 |`ui-lab/`|side project: experiments with the screen of `doctor`, and the user's ratings; only for UI work, start at its `AGENTS.md`|
 
 ## Rules
