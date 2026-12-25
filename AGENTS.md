@@ -23,6 +23,7 @@ CachyOS, with Nightwatch Co-op through Proton.
 |`tools/update.sh`|the script behind `update`, and the background `git fetch` that every `just` command starts through the `_updates` variable|
 | `tools/doctor/` | the Go program behind it: `checks.go` judges, `probe.go` looks things up, `freezes.go` does both for the NVIDIA driver bug, `bluetooth.go` for the Bluetooth history, `integrity.go` compares the game with `game-1.09.sha256.gz`, `report.go` and `model.go` draw (Bubble Tea, Lip Gloss) |
 | `bin/doctor` | the built program, committed for now so nobody needs Go |
+|`ui-lab/`|side project: experiments with the screen of `doctor`, and the user's ratings; only for UI work, start at its `AGENTS.md`|
 
 ## Rules
 

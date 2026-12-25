@@ -1,0 +1,7 @@
+{"titles":["This repo","This PC","Freezes","Steam","Nightwatch","Game"],"section":0}
+{"section":0,"rows":[{"status":"good","label":"Version","value":"up to date"}]}
+{"section":1,"rows":[{"status":"info","label":"System","value":"CachyOS · kernel 7.4.0"},{"status":"good","label":"Processor","value":"AMD Ryzen 7 5800X3D"},{"status":"info","label":"Memory","value":"32 GB"},{"status":"good","label":"Graphics","value":"AMD Radeon RX 7800 XT"},{"status":"good","label":"Video memory","value":"16 GB"}]}
+{"section":2,"rows":[{"status":"good","label":"Driver bug","value":"no NVIDIA card"}]}
+{"section":3,"rows":[{"status":"good","label":"Steam","value":"installed"},{"status":"good","label":"Proton","value":"experimental-11.0"}]}
+{"section":4,"rows":[{"status":"good","label":"Version","value":"0.3.4"},{"status":"good","label":"Folder","value":"~/games/NightwatchCoop"},{"status":"good","label":"Steam library","value":"added"},{"status":"info","label":"Local IP","value":"192.0.2.10 (eth0)"},{"status":"good","label":"Hosting","value":"port 9307 allowed in UFW from anywhere"}]}
+{"section":5,"rows":[{"status":"good","label":"Folder","value":"~/games/CUSA03173"},{"status":"good","label":"Files","value":"29 GB in 28850 files"},{"status":"good","label":"eboot.bin","value":"clean 1.09, checksum matches"},{"status":"good","label":"Checksums","value":"all 28804 game files match"},{"status":"good","label":"Update","value":"1.09"},{"status":"good","label":"Edition","value":"CUSA03173"},{"status":"info","label":"Free space","value":"412 GB"}]}

@@ -1,0 +1,54 @@
+# Experiments with the screen of doctor. AGENTS.md explains the lab.
+# Works from the repo root too: just ui-lab/try
+# An experiment is named by its number or a word: 01 or fold. Empty: the newest.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+lab := justfile_directory()
+repo := parent_directory(lab)
+bin := lab / "bin"
+
+# Show this list
+help:
+    @just --justfile {{ quote(justfile()) }} --list --unsorted
+
+# Run an experiment (01, fold; empty: newest)
+[no-exit-message]
+try experiment="" *args: (_build experiment)
+    @just --justfile {{ quote(repo / "justfile") }} bin={{ quote(bin / "try") }} doctor {{ args }}
+
+# Run it for an invented PC: ready or broken
+[no-exit-message]
+sample experiment pc: (_build experiment)
+    @DOCTOR_SAMPLE={{ quote(lab / "samples" / pc + ".jsonl") }} {{ quote(bin / "try") }}
+
+# Check the Go code of the lab
+check: _overlay
+    test -z "$(gofmt -l {{ quote(lab) }})"
+    go vet -C {{ quote(lab) }} ./...
+    go vet -C {{ quote(repo / "tools/doctor") }} -overlay={{ quote(bin / "overlay.json") }} .
+
+# The feed is tools/doctor with another main.go, so it always runs the current checks.
+[no-exit-message]
+_build experiment: _overlay
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd {{ quote(lab) }}
+    wanted={{ quote(experiment) }}
+    all=$(find . -maxdepth 1 -type d -name '[0-9][0-9]-*' | sort)
+    if [[ -z $wanted ]]; then
+        found=$(tail -n 1 <<< "$all")
+    else
+        found=$(grep -F -- "$wanted" <<< "$all" || true)
+    fi
+    if [[ -z $found || $found == *$'\n'* ]]; then
+        echo "\"$wanted\" does not name one experiment. There are:" >&2
+        sed 's|^\./|  just ui-lab/try |' <<< "$all" >&2
+        exit 1
+    fi
+    go build -o bin/try "$found"
+    go build -C {{ quote(repo / "tools/doctor") }} -overlay={{ quote(bin / "overlay.json") }} -o {{ quote(bin / "feed") }} .
+
+_overlay:
+    @mkdir -p {{ quote(bin) }}
+    @echo '{"Replace": {"{{ repo }}/tools/doctor/main.go": "{{ lab }}/_feed/main.go"}}' > {{ quote(bin / "overlay.json") }}
