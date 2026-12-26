@@ -107,9 +107,8 @@ func (c config) judgeDriver(s driverState) row {
 	r := row{warn, label, "driver " + s.driver + " can freeze the whole PC", ""}
 	switch {
 	case len(s.built) > 0:
-		// There is something to do about it, so this PC is not ready.
-		r.st = bad
-		r.advice = "Close the game and the launcher, install the patched driver, then restart with " + bootEntry(s.built[0].kernel) + ":\n" + c.fixCommand(s, "install")
+		// Only a warning: the patch is optional, and blocks system updates.
+		r.advice = "Optional, worth it if the whole PC freezes again: close the game and the launcher, install the patched driver, then restart with " + bootEntry(s.built[0].kernel) + ":\n" + c.fixCommand(s, "install")
 	case s.otherSets > 0:
 		r.advice = "The patched driver in " + c.short(c.driverFix) + " is for another kernel or driver. Build it again: " + freezeDoc + "."
 	default:
