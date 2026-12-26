@@ -13,7 +13,7 @@ Background: [the cause as far as known](08-incident-2026-12-25.md#the-cause-as-f
 ## Title
 
 ```text
-[Bug] GPU hang before the indirect particle dispatches (cs 2da7fe60, 42f2a521) on GTX 1660 SUPER and GTX 1650, 10 times in 2 days
+[Bug] GPU hang before the indirect particle dispatches (cs 2da7fe60, 42f2a521) on GTX 1660 SUPER and GTX 1650, 11 times in 2 days
 ```
 
 ## Release and build
@@ -31,7 +31,7 @@ Host
 ```text
 PC A (host, 9 hangs): CachyOS, kernel 6.18.68-1-cachyos-lts, AMD Ryzen 5 3600,
   16 GB RAM, GTX 1660 SUPER 6 GB, NVIDIA 580.196.11
-PC B (guest, 1 hang): CachyOS, kernel 7.4.0-2-cachyos, Intel Core i7-9750H,
+PC B (guest, 2 hangs): CachyOS, kernel 7.4.0-2-cachyos, Intel Core i7-9750H,
   32 GB RAM, GTX 1650 4 GB, NVIDIA 620.85.02
 Both: Proton Experimental, niri (Wayland), 1920x1080, 60 FPS, FSR 3.1.6 rendering
   at 1128x636
@@ -75,6 +75,7 @@ Frequency: on PC A 6 times in under 2 hours of play on 25 December. Times are ES
   A   25, 18:50     9        m23_00             0, with BB_DRAW_PIPE=0
   A   25, 19:24     17       m23_00             0, with BB_HOT_PAGES=0
   A   25, 19:33     2        m23_00             0, with BB_NATIVE_SHADERS=0
+  B   25, 20:07     8        m23_00             1 (default)
 
 Expected: the game keeps running.
 Actual: the picture stops and never comes back. The PC and the game's network code
@@ -85,7 +86,7 @@ PC A the driver logged this 10 seconds to 6 minutes later, in 8 of the 9 hangs:
   Xid 109, name=bb:window, errorString CTX SWITCH TIMEOUT
 
 WHERE IT STOPS
-Both hangs with BB_GUEST_IN_PLACE=1 have a watchdog report. The GPU finished the
+All three hangs with BB_GUEST_IN_PLACE=1 have a watchdog report. The GPU finished the
 one-group dispatch before cs 2da7fe60 and never started cs 2da7fe60.
 
 PC A, 15:42, 7 seconds after the host was revived at a lamp:
@@ -99,6 +100,12 @@ PC B, 14:36:
   #17078528 finished: dispatch cs 000000004ca76892, 1x1x1 groups
   #17078529 next: indirect dispatch cs 000000002da7fe60, arguments at
     0x10dbce3bf0 (the GPU read 8x1x1 groups), a copy (guest memory now 0x1x1)
+
+PC B, 20:07:
+  the GPU finished #26146056 but did not start #26146057
+  #26146056 finished: dispatch cs 00000000a954e79d, 1x1x1 groups
+  #26146057 next: indirect dispatch cs 000000002da7fe60, arguments at
+    0x10db87d2f0 (the GPU read 8x1x1 groups), a copy (guest memory now 0x1x1)
 
 PC A, 19:33, with BB_GUEST_IN_PLACE=0 BB_NATIVE_SHADERS=0. No watchdog report, so
 I read the breadcrumbs from the memory of the hung process:
@@ -130,11 +137,17 @@ WHAT I FOUND IN YOUR SOURCE
 - "the GPU read NxNxN groups" can mislead: the slots are reused, and commands that
   never ran show old values too.
 
+POSSIBLE WORKAROUND: BB_INDIRECT_CLAMP=0
+With BB_GUEST_IN_PLACE=0 BB_INDIRECT_CLAMP=0, PC A ran for about 3 hours without a
+hang, after 6 hangs in under 2 hours of play earlier the same day. PC B kept the
+clamp on and hung during that time. PC B then also ran for over 2.5 hours without a
+hang, so this is not proof.
+
 Questions:
 1. Could the clamp dispatch or its barrier hang on NVIDIA (Turing), or anything else
    recorded between those two markers?
-2. Is there a switch in 0.3.4 that avoids this? BB_DRAW_PIPE=0, BB_HOT_PAGES=0 and
-   BB_NATIVE_SHADERS=0 do not: PC A hung after 9, 17 and 2 minutes with them.
+2. Is BB_INDIRECT_CLAMP=0 safe to keep using? BB_DRAW_PIPE=0, BB_HOT_PAGES=0 and
+   BB_NATIVE_SHADERS=0 do not help: PC A hung after 9, 17 and 2 minutes with them.
 3. With BB_GUEST_IN_PLACE=0 the watchdog thread does not seem to start, so those
    hangs print no breadcrumbs. Could it run there too?
 
@@ -162,6 +175,7 @@ previous_session.log: names, addresses and party codes are removed.
 - hang-10-19-33-gtx1660super.log: PC A, 19:33, freeze report with BB_NATIVE_SHADERS=0,
   and at the end the breadcrumbs from memory
 - hang-luminous-14-36-gtx1650.log: PC B, 14:36, watchdog and freeze report
+- hang-luminous-20-07-gtx1650.log: PC B, 20:07, watchdog and freeze report
 - hang-1-17-31.log, hang-2-22-14.log: full logs of the first two hangs on PC A
 - crash-22-33.log: the first crash with BB_ASYNC_SUBMIT=0
 We also have the crash dumps. They contain player names, so we can only send them
